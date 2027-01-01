@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Dashboard — SummitHalls</title>
+<meta name="description" content="Manage SummitHalls bookings, add-on orders, saved estimates, site tours and favourite halls.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / Dashboard</p>
+ <h1 id="dashTitle">Your dashboard</h1>
+ <p class="lead" id="dashSub">Bookings, orders, estimates, tours and favourites — all in one place.</p>
+</div></section>
+<section style="padding-top:40px"><div class="wrap">
+ <div id="dashRoot"></div>
+</div></section>
+<script src="app.js"></script>
+<script>
+const user=currentUser();
+if(!user){
+ $('#dashRoot').innerHTML=`<div class="empty"><span class="big">🔐</span>
+  <h2 style="margin-bottom:10px">Log in to see your dashboard</h2>
+  <p class="meta" style="margin-bottom:22px">Bookings, estimates and tours are tied to your account.</p>
+  <a class="btn brass" href="login.html?next=dashboard.html">Log in</a>
+  <a class="btn ghost" href="signup.html">Create account</a></div>`;
+}else{
+ $('#dashTitle').textContent='Assalamu alaikum, '+user.name.split(' ')[0];
+ $('#dashSub').textContent=(user.org?user.org+' · ':'')+user.email+' · member since '+fmtDate(user.joined);
+ let tab=qs.get('tab')||'bookings';
+ const TABS=[['bookings','Bookings'],['orders','Add-on orders'],['estimates','Estimates'],['tours','Site tours'],['favourites','Favourites'],['account','Account']];
+ function statusChip(s){return `<span class="status ${esc(String(s).toLowerCase())}">${esc(s)}</span>`}
+ function emptyState(icon,text,href,label){return `<div class="empty"><span class="big">${icon}</span>${text}<br>
+  <a class="btn brass small" href="${href}" style="margin-top:16px">${label}</a></div>`}
+ function render(){
+  const bookings=myRecords('bookings'),orders=myRecords('orders'),estimates=myRecords('estimates'),
+   tours=myRecords('tours'),favHalls=favs().map(hallById).filter(Boolean);
+  let html=`<div class="dash-tabs">${TABS.map(([id,label])=>`<button data-tab="${id}" class="${tab===id?'on':''}">${label}</button>`).join('')}
+   <button id="logoutBtn" style="margin-left:auto">Log out</button></div>`;
+  if(tab==='bookings'){
+   html+=bookings.length?`<div style="margin-bottom:16px"><button class="btn ghost small" id="csvBookings">⬇ Export bookings CSV</button></div>
+   <div class="table-wrap"><table class="data"><tr><th>Reference</th><th>Hall &amp; date</th><th>Setup</th><th>Total / deposit</th><th>Status</th><th></th></tr>
+   ${bookings.map(b=>`<tr><td><b>${esc(b.ref)}</b>${b.title?'<br><span class="meta">'+esc(b.title)+'</span>':''}</td>
+    <td><b>${esc(b.hallName)}</b><br><span class="meta">${fmtDate(b.date)} · ${esc(slotLabel(b.slot))}</span></td>
+    <td>${esc(b.layout)} · ${b.guests} guests${b.pkgId?'<br><span class="meta">'+esc(pkgById(b.pkgId)?.name||'')+'</span>':''}</td>
+    <td>${money(b.total)}<br><span class="meta">deposit ${money(b.deposit)} via ${esc(b.payMethod)}</span></td>
+    <td>${statusChip(b.status)}</td>
+    <td>${b.status!=='Cancelled'?`<button class="btn small danger" data-cancel-booking="${esc(b.ref)}">Cancel</button>`:''}</td></tr>`).join('')}
+   </table></div>`
+   :emptyState('🏛','No bookings yet — your confirmed halls will appear here.','halls.html','Browse halls');
+  }
+  if(tab==='orders'){
+   html+=orders.length?`<div style="margin-bottom:16px"><button class="btn ghost small" id="csvOrders">⬇ Export orders CSV</button></div>
+   <div class="table-wrap"><table class="data"><tr><th>Order</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr>
+   ${orders.map(o=>`<tr><td><b>${esc(o.ref)}</b><br><span class="meta">${fmtDate(o.created.slice(0,10))}</span></td>
+    <td>${o.items.map(i=>esc(i.name)+' × '+i.qty).join('<br>')}${o.discount?'<br><span class="meta">Promo '+esc(o.promo)+' −'+money(o.discount)+'</span>':''}</td>
+    <td>${money(o.total)}</td><td>${statusChip(o.status)}</td>
+    <td>${o.status!=='Cancelled'?`<button class="btn small danger" data-cancel-order="${esc(o.ref)}">Cancel</button>`:''}</td></tr>`).join('')}
+   </table></div>`
+   :emptyState('🛒','No add-on orders yet.','packages.html#addons','Browse add-ons');
+  }
+  if(tab==='estimates'){
+   html+=estimates.length?`<div style="margin-bottom:16px"><button class="btn ghost small" id="csvEstimates">⬇ Export estimates CSV</button></div>
+   <div class="table-wrap"><table class="data"><tr><th>Estimate</th><th>Setup</th><th>Total / deposit</th><th>Status</th><th></th></tr>
+   ${estimates.map(e=>`<tr><td><b>${esc(e.ref)}</b><br><span class="meta">${fmtDate(e.created.slice(0,10))}</span></td>
+    <td><b>${esc(e.hallName)}</b><br><span class="meta">${e.guests} guests · ${e.hours} hrs · ${esc(e.layout)}${e.pkgId?' · '+esc(pkgById(e.pkgId)?.name||''):''}</span></td>
+    <td>${money(e.total)}<br><span class="meta">deposit ${money(e.deposit)}</span></td>
+    <td>${statusChip(e.status)}</td>
+    <td><a class="btn small brass" href="book.html?hall=${e.hallId}&guests=${e.guests}&layout=${encodeURIComponent(e.layout)}${e.pkgId?'&pkg='+e.pkgId:''}">Book</a>
+     <button class="btn small danger" data-del-estimate="${esc(e.ref)}">Delete</button></td></tr>`).join('')}
+   </table></div>`
+   :emptyState('🧾','No saved estimates yet.','estimator.html','Build an estimate');
+  }
+  if(tab==='tours'){
+   html+=tours.length?`<div class="table-wrap"><table class="data"><tr><th>Tour</th><th>Hall</th><th>When</th><th>Status</th><th></th></tr>
+   ${tours.map(t=>`<tr><td><b>${esc(t.ref)}</b></td><td><b>${esc(t.hallName)}</b></td>
+    <td>${fmtDate(t.date)} · ${esc(t.time)}</td><td>${statusChip(t.status)}</td>
+    <td>${t.status!=='Cancelled'?`<button class="btn small danger" data-cancel-tour="${esc(t.ref)}">Cancel</button>`:''}</td></tr>`).join('')}
+   </table></div>`
+   :emptyState('🚶','No site tours booked yet.','tour.html','Book a free tour');
+  }
+  if(tab==='favourites'){
+   html+=favHalls.length?`<div class="grid g3">${favHalls.map(hallCard).join('')}</div>`
+   :emptyState('♡','No favourite halls yet — tap the heart on any hall to save it.','halls.html','Browse halls');
+  }
+  if(tab==='account'){
+   html+=`<div class="panel" style="max-width:560px"><h3 style="margin-bottom:16px">Account details</h3>
+   <table class="spec">
+    <tr><th>Name</th><td>${esc(user.name)}</td></tr>
+    <tr><th>Organisation</th><td>${esc(user.org||'—')}</td></tr>
+    <tr><th>Email</th><td>${esc(user.email)}</td></tr>
+    <tr><th>Mobile</th><td>${esc(user.phone||'—')}</td></tr>
+    <tr><th>Member since</th><td>${fmtDate(user.joined)}</td></tr>
+   </table>
+   <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">
+    <a class="btn ghost small" href="forgot.html">Change password</a>
+    <button class="btn danger small" id="logoutBtn2">Log out</button>
+   </div></div>`;
+  }
+  $('#dashRoot').innerHTML=html;
+  wireFavs();
+  $$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+  const lo=$('#logoutBtn');if(lo)lo.onclick=logout;
+  const lo2=$('#logoutBtn2');if(lo2)lo2.onclick=logout;
+  $$('[data-cancel-booking]').forEach(b=>b.onclick=()=>{
+   if(!confirm('Cancel booking '+b.dataset.cancelBooking+'? Deposit terms in our FAQ apply.'))return;
+   updateRecord('bookings',b.dataset.cancelBooking,{status:'Cancelled'});
+   toast('Booking '+b.dataset.cancelBooking+' cancelled.');render()});
+  $$('[data-cancel-order]').forEach(b=>b.onclick=()=>{
+   if(!confirm('Cancel order '+b.dataset.cancelOrder+'?'))return;
+   updateRecord('orders',b.dataset.cancelOrder,{status:'Cancelled'});
+   toast('Order '+b.dataset.cancelOrder+' cancelled.');render()});
+  $$('[data-cancel-tour]').forEach(b=>b.onclick=()=>{
+   updateRecord('tours',b.dataset.cancelTour,{status:'Cancelled'});
+   toast('Tour '+b.dataset.cancelTour+' cancelled.');render()});
+  $$('[data-del-estimate]').forEach(b=>b.onclick=()=>{
+   store.set('estimates',store.get('estimates',[]).filter(e=>e.ref!==b.dataset.delEstimate));
+   toast('Estimate deleted.');render()});
+  const cb=$('#csvBookings');if(cb)cb.onclick=()=>downloadCSV('summithalls-bookings.csv',
+   [['Reference','Hall','Area','Date','Slot','Layout','Guests','Package','Total (BDT)','Deposit (BDT)','Payment','Status'],
+    ...bookings.map(b=>[b.ref,b.hallName,b.area,b.date,slotLabel(b.slot),b.layout,b.guests,pkgById(b.pkgId)?.name||'Hall only',b.total,b.deposit,b.payMethod,b.status])]);
+  const co=$('#csvOrders');if(co)co.onclick=()=>downloadCSV('summithalls-orders.csv',
+   [['Order','Date','Items','Subtotal (BDT)','Discount (BDT)','Total (BDT)','Status'],
+    ...orders.map(o=>[o.ref,o.created.slice(0,10),o.items.map(i=>i.name+' x'+i.qty).join('; '),o.subtotal,o.discount,o.total,o.status])]);
+  const ce=$('#csvEstimates');if(ce)ce.onclick=()=>downloadCSV('summithalls-estimates.csv',
+   [['Estimate','Hall','Guests','Hours','Layout','Package','Total (BDT)','Deposit (BDT)','Status'],
+    ...estimates.map(e=>[e.ref,e.hallName,e.guests,e.hours,e.layout,pkgById(e.pkgId)?.name||'Hall only',e.total,e.deposit,e.status])]);
+ }
+ render();
+}
+</script>
+</body></html>

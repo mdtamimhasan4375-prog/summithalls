@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ & Booking Policies — SummitHalls</title>
+<meta name="description" content="Deposits, cancellation, catering rules, parking, streaming and payment methods for SummitHalls venues in Dhaka.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / FAQ</p>
+ <h1>Questions &amp; policies</h1>
+ <p class="lead">Deposits, cancellations, catering and the fine print — in plain language, before you book.</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap" style="max-width:860px">
+ <div id="faqList"></div>
+ <div class="notice" style="margin-top:30px">Still unsure? <a href="contact.html">Send an inquiry</a> or call
+  <a href="tel:+8809612345678">+880 9612-345678</a> (Sat–Thu, 9 AM–8 PM). For a date hold, the fastest route is the
+  <a href="book.html">booking page</a> — holds are free for 48 hours.</div>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#faqList').innerHTML=FAQS.map(([q,a],i)=>`<details class="faq" ${i===0?'open':''}>
+ <summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+</script>
+</body></html>

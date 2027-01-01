@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delegate Packages & Add-ons — SummitHalls</title>
+<meta name="description" content="Six per-delegate packages from ৳950 and production add-ons — LED walls, interpretation, livestream, valet — with cart checkout.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / Packages</p>
+ <h1>Delegate packages</h1>
+ <p class="lead">Per-delegate pricing that bundles hall services, catering and hosting. Add production extras to your event cart — promo code SUMMIT10 takes 10% off add-ons.</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap">
+ <div class="grid g3" id="pkgGrid"></div>
+ <div class="notice" style="margin-top:34px">Every package includes Wi-Fi, generator backup, setup/teardown and a dedicated event host.
+  Prices are per delegate per day, VAT included. Corporate credit accounts (15 days) available with a trade licence — <a href="contact.html">talk to our team</a>.</div>
+</div></section>
+<section class="alt" id="addons"><div class="wrap">
+ <div class="sec-head"><div><p class="eyebrow">Production add-ons</p><h2>Extras that elevate the day</h2>
+ <p class="lead">Add to your event cart and check out — or attach them during hall booking.</p></div>
+ <button class="btn" id="openCartBtn">View event cart</button></div>
+ <div class="grid g4" id="addonGrid"></div>
+</div></section>
+<section><div class="wrap grid g2" style="align-items:center;gap:48px">
+ <div><p class="eyebrow">Not sure what you need?</p><h2>Estimate first, decide second</h2>
+ <p class="lead" style="margin:14px 0 24px">The estimator itemises hall hire, package and add-ons for your exact headcount — save it, share it with your team, then book when ready.</p>
+ <a class="btn brass" href="estimator.html">Open the estimator</a></div>
+ <div class="arch" style="height:340px"><img src="images/catering-kitchen.jpg" alt="SummitHalls catering kitchen preparing delegate lunches"></div>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#pkgGrid').innerHTML=PACKAGES.map(pkgCard).join('');
+$('#addonGrid').innerHTML=ADDONS.map(addonCard).join('');wireAddons();
+$('#openCartBtn').onclick=openCart;
+</script>
+</body></html>

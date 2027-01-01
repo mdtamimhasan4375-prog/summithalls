@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catering & Event Services — SummitHalls</title>
+<meta name="description" content="Delegate catering menus, tea breaks, live-cooking counters and event services for SummitHalls venues across Dhaka.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / Catering</p>
+ <h1>Catering &amp; event services</h1>
+ <p class="lead">Our own kitchens serve every hall — delegate lunches that arrive hot, tea breaks that restart on time, and wedding feasts guests remember.</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap">
+ <div class="grid g3" id="menus"></div>
+</div></section>
+<section class="alt"><div class="wrap grid g2" style="align-items:center;gap:52px">
+ <div class="arch" style="height:420px"><img src="images/buffet-line.jpg" alt="Delegate buffet service at a SummitHalls conference"></div>
+ <div><p class="eyebrow">How catering works</p><h2>Timed to your agenda, not ours</h2>
+  <div class="timeline" style="margin-top:26px">
+   <div><h3>Menu tasting before you commit</h3><p class="meta">Taste your shortlisted menu for two at any hall, arranged with 48 hours notice.</p></div>
+   <div><h3>Final headcount 72 hours ahead</h3><p class="meta">Confirm numbers three days before; we cook for your count plus 5% buffer at no extra charge.</p></div>
+   <div><h3>Service that keeps sessions on time</h3><p class="meta">Buffet lines are staffed to clear 200 delegates in 18 minutes, so afternoon sessions start when the agenda says.</p></div>
+   <div><h3>Dietary needs handled quietly</h3><p class="meta">Vegetarian, diabetic, halal-certified and allergy-aware options labelled at every station.</p></div>
+  </div>
+ </div>
+</div></section>
+<section><div class="wrap">
+ <div class="sec-head"><div><p class="eyebrow">Beyond food</p><h2>Event services under one roof</h2></div>
+ <a class="btn ghost" href="packages.html#addons">Production add-ons</a></div>
+ <div class="grid g4" id="services"></div>
+ <div class="notice" style="margin-top:34px">Prefer your own caterer? Outside catering is welcome at every hall —
+  kitchen-use and cleaning is ৳8,000 where you use our kitchen. <a href="contact.html">Ask our team</a> about load-in times.</div>
+</div></section>
+<script src="app.js"></script>
+<script>
+const MENUS=[
+ ['Delegate Lunch — Bangla','৳650','per delegate','catering-kitchen',['Chicken roast or beef bhuna','Polao / steamed rice','Dal, mixed vegetables, salad','Firni or seasonal fruit','Mineral water & soft drink']],
+ ['Delegate Lunch — Continental','৳890','per delegate','dinner-setting',['Grilled chicken with herb sauce','Butter rice & sautéed vegetables','Cream soup & bread rolls','Cheesecake or fruit custard','Fresh juice & mineral water']],
+ ['Tea Break Service','৳220','per delegate / break','coffee-table',['Barista coffee & premium tea','Savoury pastry + sweet item','Seasonal fruit','Served in foyer or at tables']],
+ ['Wedding Feast — Kacchi','৳1,450','per guest','banquet-tables',['Mutton kacchi biryani','Chicken roast, borhani','Jali kebab, salad, chutney','Firni & sweet paan','Live jilapi counter']],
+ ['Wedding Feast — Polao','৳1,150','per guest','wedding-hall',['Chicken polao','Beef rezala, egg curry','Borhani, salad, firni','Soft drinks & water']],
+ ['Live-Cooking Counters','from ৳18,000','per counter / event','buffet-line',['Fuchka & chotpoti','Pasta station','Grill & kebab','Pitha in winter season','Chefs in uniform, live service']],
+];
+$('#menus').innerHTML=MENUS.map(([name,price,unit,img,items])=>`<article class="card">
+ <div class="thumb"><img src="images/${img}.jpg" alt="${esc(name)}" loading="lazy"></div>
+ <div class="body"><h3>${esc(name)}</h3><p class="price">${price} <small>${unit}</small></p>
+ <ul style="margin-left:18px" class="meta">${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+ <div class="foot"><a class="btn small brass" href="estimator.html">Add via package</a>
+ <a class="btn small ghost" href="contact.html">Ask about menu</a></div></div></article>`).join('');
+const SERVICES=[
+ ['🎙','AV & production','LED walls, line-array sound, interpretation and livestream crews.','packages.html#addons'],
+ ['🪑','Furniture & staging','Banquet rounds, stage builds, backdrops and floral design.','packages.html#addons'],
+ ['🧾','Registration','Staffed desks, printed badges, check-in sheets and gift bags.','packages.html#addons'],
+ ['🚗','Valet & security','Valet teams, guest-list handling and event security.','packages.html#addons'],
+];
+$('#services').innerHTML=SERVICES.map(([icon,name,desc,href])=>`<article class="card"><div class="body">
+ <span style="font-size:1.9rem">${icon}</span><h3>${name}</h3><p class="meta">${desc}</p>
+ <div class="foot"><a class="btn small ghost" href="${href}">See options</a></div></div></article>`).join('');
+</script>
+</body></html>

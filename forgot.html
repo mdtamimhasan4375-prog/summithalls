@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset Password — SummitHalls</title>
+<meta name="description" content="Reset your SummitHalls account password.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section style="padding-top:56px"><div class="wrap">
+ <div class="auth-wrap">
+  <div style="text-align:center;margin-bottom:26px">
+   <p class="eyebrow">Account recovery</p><h1 style="font-size:2.1rem">Reset your password</h1>
+   <p class="meta" style="margin-top:8px">Enter the email on your account and choose a new password.</p>
+  </div>
+  <form class="panel" id="forgotForm" novalidate>
+   <label for="fEmail">Email</label>
+   <input type="email" id="fEmail" autocomplete="email" placeholder="you@company.com">
+   <label for="fPw" style="margin-top:16px">New password</label>
+   <input type="password" id="fPw" autocomplete="new-password" placeholder="At least 8 characters">
+   <label for="fPw2" style="margin-top:16px">Confirm new password</label>
+   <input type="password" id="fPw2" autocomplete="new-password" placeholder="Repeat the new password">
+   <p class="err" id="fErr"></p>
+   <button class="btn brass" type="submit" style="width:100%;justify-content:center">Set new password</button>
+   <p class="meta small" style="margin-top:16px;text-align:center">Remembered it? <a href="login.html">Back to log in</a></p>
+  </form>
+ </div>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#forgotForm').onsubmit=async e=>{e.preventDefault();
+ const email=$('#fEmail').value,pw=$('#fPw').value,pw2=$('#fPw2').value;
+ if(!validEmail(email)){$('#fErr').textContent='Please enter a valid email address.';return}
+ if(pw.length<8){$('#fErr').textContent='Password must be at least 8 characters.';return}
+ if(pw!==pw2){$('#fErr').textContent='Passwords do not match.';return}
+ const res=await resetPassword(email,pw);
+ if(!res.ok){$('#fErr').textContent=res.msg;return}
+ toast('Password updated — please log in with your new password.');
+ setTimeout(()=>location.href='login.html',800)};
+</script>
+</body></html>

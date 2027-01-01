@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a Site Tour — SummitHalls</title>
+<meta name="description" content="Walk the floor with a SummitHalls venue manager: capacities, floor plans, AV and catering tasted before you book.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / Site tour</p>
+ <h1>Book a free site tour</h1>
+ <p class="lead">Twenty minutes with a venue manager beats twenty photos. We walk the floor plan, test the acoustics and talk through your agenda.</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap grid g2" style="gap:48px;align-items:start">
+ <div>
+  <div class="arch" style="height:380px"><img src="images/building.jpg" alt="Summit Tower entrance, Gulshan Avenue"></div>
+  <div class="timeline" style="margin-top:34px">
+   <div><h3>Walk the actual floor</h3><p class="meta">See your layout marked out, check sightlines from the back row and count the washrooms for your headcount.</p></div>
+   <div><h3>Test the technology</h3><p class="meta">Hear the PA, see the LED wall, and confirm streaming bandwidth if you plan a hybrid event.</p></div>
+   <div><h3>Taste the catering</h3><p class="meta">Delegate lunch and tea-break tastings for two, arranged with 48 hours notice.</p></div>
+   <div><h3>Leave with a floor plan</h3><p class="meta">A printed layout, itemised estimate and a free 48-hour hold on your preferred date.</p></div>
+  </div>
+ </div>
+ <form class="panel" id="tourForm" novalidate>
+  <h2 style="margin-bottom:20px">Request your tour</h2>
+  <div class="form-grid">
+   <div class="full"><label for="tHall">Hall to visit</label><select id="tHall"></select></div>
+   <div><label for="tDate">Preferred date</label><input type="date" id="tDate"></div>
+   <div><label for="tTime">Time</label><select id="tTime">
+    <option>10:00 AM</option><option>11:30 AM</option><option>2:00 PM</option>
+    <option>3:30 PM</option><option>5:00 PM</option><option>6:30 PM</option></select></div>
+   <div><label for="tName">Full name *</label><input id="tName" autocomplete="name"></div>
+   <div><label for="tPhone">Mobile *</label><input id="tPhone" placeholder="01XXXXXXXXX" autocomplete="tel"></div>
+   <div class="full"><label for="tEmail">Email</label><input type="email" id="tEmail" autocomplete="email"></div>
+   <div class="full"><label for="tNotes">About your event</label>
+    <textarea id="tNotes" rows="3" placeholder="Expected guests, event type, must-haves…"></textarea></div>
+  </div>
+  <p class="err" id="tErr"></p>
+  <button class="btn brass" type="submit" style="width:100%;justify-content:center">Book my free tour</button>
+  <p class="meta small" style="margin-top:12px;text-align:center">Tours run Saturday–Thursday, 10 AM–7 PM. We confirm by phone within one working day.</p>
+ </form>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#tHall').innerHTML=HALLS.map(h=>`<option value="${h.id}">${esc(h.name)} — ${esc(h.area)}</option>`).join('');
+if(qs.get('hall'))$('#tHall').value=qs.get('hall');
+$('#tDate').min=todayISO();$('#tDate').value=todayISO();
+const u=currentUser();if(u){$('#tName').value=u.name;$('#tPhone').value=u.phone||'';$('#tEmail').value=u.email}
+$('#tourForm').onsubmit=e=>{e.preventDefault();
+ if($('#tName').value.trim().length<2){$('#tErr').textContent='Please enter your name.';return}
+ if(!validPhone($('#tPhone').value)){$('#tErr').textContent='Please enter a valid Bangladeshi mobile number.';return}
+ if($('#tEmail').value&&!validEmail($('#tEmail').value)){$('#tErr').textContent='That email address does not look right.';return}
+ if(!$('#tDate').value){$('#tErr').textContent='Please pick a tour date.';return}
+ const hall=hallById($('#tHall').value);
+ const tour=saveRecord('tours',{ref:refCode('SH-TOUR'),email:session()||$('#tEmail').value.trim().toLowerCase(),
+  hallId:hall.id,hallName:hall.name,date:$('#tDate').value,time:$('#tTime').value,
+  name:$('#tName').value.trim(),phone:$('#tPhone').value.trim(),notes:$('#tNotes').value.trim(),
+  status:'Booked',created:new Date().toISOString()});
+ $('#tErr').textContent='';e.target.reset();$('#tDate').value=todayISO();
+ toast('Tour '+tour.ref+' booked: '+hall.name+', '+fmtDate(tour.date)+' at '+tour.time+'. We will call to confirm.')};
+</script>
+</body></html>

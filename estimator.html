@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost Estimator — SummitHalls</title>
+<meta name="description" content="Build an itemised taka estimate for your conference: hall hire, delegate package and production add-ons.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / Estimator</p>
+ <h1>Event cost estimator</h1>
+ <p class="lead">Pick a hall, headcount, duration and package — every line itemised in taka, deposit included. Save the estimate to your dashboard.</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap grid" style="grid-template-columns:1.25fr 1fr;gap:40px;align-items:start" id="estGrid">
+ <form class="panel" id="estForm">
+  <div class="form-grid">
+   <div class="full"><label for="eHall">Hall</label><select id="eHall"></select></div>
+   <div><label for="eGuests">Guests / delegates</label><input type="number" id="eGuests" min="1" max="1000" value="150"></div>
+   <div><label for="eHours">Duration (hours)</label><input type="number" id="eHours" min="2" max="14" value="8"></div>
+   <div><label for="eLayout">Layout</label><select id="eLayout"></select></div>
+   <div><label for="ePkg">Delegate package</label><select id="ePkg"><option value="">Hall only — no package</option></select></div>
+  </div>
+  <h3 style="margin:26px 0 12px">Production add-ons</h3>
+  <div class="grid g2" style="gap:12px" id="eAddons"></div>
+  <p class="err" id="eErr" style="margin-top:14px"></p>
+ </form>
+ <aside class="panel" style="position:sticky;top:96px">
+  <p class="eyebrow" style="margin-bottom:4px">Your estimate</p>
+  <h3 id="estTitle" style="margin-bottom:16px"></h3>
+  <div id="estLines"></div>
+  <div class="est-line"><span>Deposit to confirm (30%)</span><b id="estDeposit"></b></div>
+  <div class="est-line"><span>Balance (3 days before)</span><b id="estBalance"></b></div>
+  <button class="btn brass" id="saveEst" style="width:100%;justify-content:center;margin-top:20px">Save estimate</button>
+  <button class="btn" id="bookFromEst" style="width:100%;justify-content:center;margin-top:10px">Book this setup</button>
+  <p class="meta small" style="margin-top:14px;text-align:center">VAT included. Final invoice matches this estimate for the same setup.</p>
+ </aside>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#eHall').innerHTML=HALLS.map(h=>`<option value="${h.id}">${esc(h.name)} — ${esc(h.area)} (theatre ${h.cap[0]})</option>`).join('');
+LAYOUTS.forEach(l=>$('#eLayout').insertAdjacentHTML('beforeend',`<option>${l}</option>`));
+PACKAGES.forEach(p=>$('#ePkg').insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.name)} — ${money(p.price)}/delegate</option>`));
+$('#eAddons').innerHTML=ADDONS.map(a=>`<label class="check panel" style="padding:14px">
+ <input type="checkbox" class="eAddon" value="${a.id}">
+ <span><b>${esc(a.name)}</b><br><span class="meta">${money(a.price)} ${a.unit}</span></span></label>`).join('');
+if(qs.get('hall'))$('#eHall').value=qs.get('hall');
+if(qs.get('pkg'))$('#ePkg').value=qs.get('pkg');
+function current(){return{hallId:$('#eHall').value,guests:Math.max(1,+$('#eGuests').value||1),
+ hours:Math.min(14,Math.max(2,+$('#eHours').value||8)),layout:$('#eLayout').value,
+ pkgId:$('#ePkg').value,addonIds:$$('.eAddon:checked').map(c=>c.value)}}
+function render(){
+ const c=current(),hall=hallById(c.hallId),est=buildEstimate(c);
+ $('#estTitle').textContent=hall.name+' · '+c.guests+' guests · '+c.hours+' hrs · '+c.layout;
+ $('#estLines').innerHTML=est.lines.map(l=>`<div class="est-line"><span>${esc(l.label)}</span><b>${money(l.amount)}</b></div>`).join('')
+  +`<div class="est-line total"><span>Total</span><span>${money(est.total)}</span></div>`;
+ $('#estDeposit').textContent=money(est.deposit);
+ $('#estBalance').textContent=money(est.balance);
+ const cap=capOf(hall,c.layout);
+ $('#eErr').textContent=c.guests>cap?'Note: '+c.layout+' layout seats up to '+cap+' in this hall — consider a larger hall or fewer guests.':'';
+ return{c,est}}
+$('#estForm').addEventListener('input',render);
+$('#estForm').onsubmit=e=>e.preventDefault();
+$('#saveEst').onclick=()=>{
+ if(!requireLogin('estimator.html'))return;
+ const{c,est}=render();
+ const rec=saveRecord('estimates',{ref:refCode('SH-EST'),email:session(),hallId:c.hallId,hallName:hallById(c.hallId).name,
+  guests:c.guests,hours:c.hours,layout:c.layout,pkgId:c.pkgId,addonIds:c.addonIds,lines:est.lines,
+  total:est.total,deposit:est.deposit,status:'Saved',created:new Date().toISOString()});
+ toast('Estimate '+rec.ref+' saved — total '+money(est.total)+'. Find it in your dashboard.')};
+$('#bookFromEst').onclick=()=>{
+ const c=current();
+ const p=new URLSearchParams({hall:c.hallId,guests:c.guests,layout:c.layout});
+ if(c.pkgId)p.set('pkg',c.pkgId);
+ location.href='book.html?'+p};
+render();
+if(window.innerWidth<900)$('#estGrid').style.gridTemplateColumns='1fr';
+</script>
+</body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hall details — SummitHalls Dhaka</title>
+<meta name="description" content="Capacities for every layout, floor area, ceiling height, AV, parking, prices and live availability for this SummitHalls venue.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="hallRoot"></div>
+<section class="alt" id="similarSec"><div class="wrap">
+ <div class="sec-head"><div><p class="eyebrow">Keep comparing</p><h2>Similar halls nearby</h2></div>
+ <a class="btn ghost" href="halls.html">All halls</a></div>
+ <div class="grid g3" id="similar"></div>
+</div></section>
+<script src="app.js"></script>
+<script>
+const hall=hallById(qs.get('id'))||HALLS[0];
+document.title=hall.name+' — SummitHalls '+hall.area;
+let selSlot='';
+const fav=favs().includes(hall.id);
+$('#hallRoot').innerHTML=`
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / <a href="halls.html">Halls</a> / ${esc(hall.area)}</p>
+ <h1>${esc(hall.name)}</h1>
+ <p class="lead">📍 ${esc(hall.address)} · <span class="stars">${stars(hall.rating)}</span> ${hall.rating} (${hall.reviews} reviews)</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap grid" style="grid-template-columns:1.55fr 1fr;gap:44px;align-items:start" id="hallGrid">
+ <div>
+  <div class="arch" style="height:440px;position:relative">
+   <img src="images/${hall.img}.jpg" alt="${esc(hall.name)} interior">
+  </div>
+  <p style="margin:26px 0 8px;font-size:1.05rem">${esc(hall.blurb)}</p>
+  <h2 style="margin:30px 0 6px">Capacity by layout</h2>
+  <p class="meta">Maximum seated/standing guests per setup. We confirm a floor plan before your event.</p>
+  <div class="cap-strip">${LAYOUTS.map((l,i)=>`<div class="cap-box"><b>${hall.cap[i]}</b><span>${l}</span></div>`).join('')}</div>
+  <h2 style="margin:34px 0 14px">Specification</h2>
+  <div class="panel" style="padding:8px 24px"><table class="spec">
+   <tr><th>Floor area</th><td>${hall.sqft.toLocaleString('en-IN')} sq ft</td></tr>
+   <tr><th>Ceiling height</th><td>${esc(hall.ceiling)}</td></tr>
+   <tr><th>Natural light</th><td>${esc(hall.light)}</td></tr>
+   <tr><th>Parking</th><td>${esc(hall.parking)}</td></tr>
+   <tr><th>Accessibility</th><td>${esc(hall.access)}</td></tr>
+   <tr><th>Power</th><td>Full generator backup (AC, AV, kitchen)</td></tr>
+   <tr><th>Wi-Fi</th><td>300 Mbps fibre, guest network included</td></tr>
+  </table></div>
+  <h2 style="margin:34px 0 14px">Included &amp; available</h2>
+  <div class="chips">${hall.amen.map(a=>`<span class="chip">✓ ${esc(a)}</span>`).join('')}
+   <span class="chip">✓ Setup &amp; teardown crew</span><span class="chip">✓ Dedicated event host</span></div>
+  <h2 style="margin:38px 0 14px">Prices — what is included</h2>
+  <div class="table-wrap"><table class="data">
+   <tr><th>Duration</th><th>Price</th><th>Includes</th></tr>
+   <tr><td><b>Per hour</b> (min. 2 hrs)</td><td>${money(hall.hour)}</td><td>Layout setup, PA + 2 mics, screen, Wi-Fi, host</td></tr>
+   <tr><td><b>Half day</b> (up to 4 hrs)</td><td>${money(hall.half)}</td><td>Everything above + registration desk, water station</td></tr>
+   <tr><td><b>Full day</b> (8 AM–10 PM)</td><td>${money(hall.full)}</td><td>Everything above + breakout use, prayer room, storage</td></tr>
+  </table></div>
+  <p class="meta" style="margin-top:12px">Delegate packages from ৳950/person add catering, badges and tea breaks — see <a href="packages.html">packages</a> or build an <a href="estimator.html?hall=${hall.id}">itemised estimate</a>.</p>
+ </div>
+ <aside class="panel" style="position:sticky;top:96px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <span class="price">${money(hall.half)} <small>/ half day</small></span>
+   <button class="fav-btn ${fav?'on':''}" data-fav="${hall.id}" style="position:static" aria-label="Save to favourites">${fav?'♥':'♡'}</button>
+  </div>
+  <h3 style="margin:20px 0 12px">Check availability</h3>
+  <label for="avDate">Event date</label>
+  <input type="date" id="avDate" min="${todayISO()}" value="${qs.get('date')||todayISO()}">
+  <div class="slots" id="slotGrid" style="margin-top:16px"></div>
+  <p class="meta small" id="slotNote" style="margin-top:12px"></p>
+  <label for="avLayout" style="margin-top:16px">Layout</label>
+  <select id="avLayout">${LAYOUTS.map(l=>`<option>${l}</option>`).join('')}</select>
+  <label for="avGuests" style="margin-top:14px">Expected guests</label>
+  <input type="number" id="avGuests" min="1" max="${maxCap(hall)}" value="100">
+  <p class="err" id="avErr"></p>
+  <button class="btn brass" id="bookBtn" style="width:100%;justify-content:center;margin-top:8px">Book this hall</button>
+  <a class="btn ghost" href="tour.html?hall=${hall.id}" style="width:100%;justify-content:center;margin-top:10px">Book a free site tour</a>
+  <p class="meta small" style="margin-top:14px;text-align:center">Free 48-hour date hold · 30% deposit confirms · free date change once</p>
+ </aside>
+</div></section>`;
+wireFavs();
+function renderSlots(){
+ const date=$('#avDate').value||todayISO();
+ const slots=availability(hall.id,date);
+ $('#slotGrid').innerHTML=slots.map(s=>`<button type="button" class="slot ${s.free?'':'booked'} ${selSlot===s.time?'sel':''}"
+   data-slot="${s.time}" ${s.free?'':'disabled'}>${s.label.split('·')[0]}<small>${s.label.split('·')[1]||''}${s.free?'':' · booked'}</small></button>`).join('');
+ $$('#slotGrid .slot:not(.booked)').forEach(b=>b.onclick=()=>{selSlot=b.dataset.slot;renderSlots()});
+ const free=slots.filter(s=>s.free).length;
+ $('#slotNote').textContent=free?free+' slot(s) free on '+fmtDate(date)+'. Tap a slot, then book.':'Fully booked on '+fmtDate(date)+' — try another date or a similar hall below.';
+}
+$('#avDate').addEventListener('change',()=>{selSlot='';renderSlots()});
+renderSlots();
+$('#bookBtn').onclick=()=>{
+ const layout=$('#avLayout').value,guests=+$('#avGuests').value||0;
+ if(!selSlot){$('#avErr').textContent='Please choose a free time slot first.';return}
+ if(guests<1){$('#avErr').textContent='Please enter your expected guest count.';return}
+ if(guests>capOf(hall,layout)){$('#avErr').textContent=layout+' layout seats up to '+capOf(hall,layout)+' here — reduce guests or pick another layout.';return}
+ const p=new URLSearchParams({hall:hall.id,date:$('#avDate').value,slot:selSlot,layout,guests});
+ location.href='book.html?'+p};
+const similar=HALLS.filter(h=>h.id!==hall.id&&(h.area===hall.area||Math.abs(h.cap[0]-hall.cap[0])<160)).slice(0,3);
+$('#similar').innerHTML=similar.map(hallCard).join('');wireFavs();
+if(window.innerWidth<900)$('#hallGrid').style.gridTemplateColumns='1fr';
+</script>
+</body></html>

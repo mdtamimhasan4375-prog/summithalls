@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact & Inquiries — SummitHalls</title>
+<meta name="description" content="Send an event inquiry to SummitHalls: hall holds, corporate accounts, wedding dates and production questions answered within one working day.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / Contact</p>
+ <h1>Talk to our events team</h1>
+ <p class="lead">Date holds, corporate accounts, wedding calendars — send an inquiry and we reply within one working day.</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap grid" style="grid-template-columns:1fr 1.4fr;gap:44px;align-items:start" id="contactGrid">
+ <div>
+  <div class="panel" style="margin-bottom:20px">
+   <h3>Head office</h3>
+   <p class="meta" style="margin-top:8px">Summit Tower, Gulshan Avenue, Gulshan-1<br>Dhaka 1212, Bangladesh</p>
+   <table class="spec" style="margin-top:14px">
+    <tr><th>Phone</th><td><a href="tel:+8809612345678">+880 9612-345678</a></td></tr>
+    <tr><th>Email</th><td><a href="mailto:events@summithalls.com.bd">events@summithalls.com.bd</a></td></tr>
+    <tr><th>Hours</th><td>Sat–Thu, 9 AM–8 PM</td></tr>
+    <tr><th>Weddings</th><td><a href="mailto:celebrations@summithalls.com.bd">celebrations@summithalls.com.bd</a></td></tr>
+   </table>
+  </div>
+  <div class="arch" style="height:280px"><img src="images/handshake.jpg" alt="SummitHalls events team welcoming an organiser"></div>
+ </div>
+ <form class="panel" id="contactForm" novalidate>
+  <h2 style="margin-bottom:20px">Send an inquiry</h2>
+  <div class="form-grid">
+   <div><label for="cName">Full name *</label><input id="cName" autocomplete="name"></div>
+   <div><label for="cPhone">Mobile *</label><input id="cPhone" placeholder="01XXXXXXXXX" autocomplete="tel"></div>
+   <div><label for="cEmail">Email *</label><input type="email" id="cEmail" autocomplete="email"></div>
+   <div><label for="cTopic">Topic</label><select id="cTopic">
+    <option>Conference / corporate event</option><option>Wedding / celebration</option>
+    <option>Training / workshop</option><option>Corporate credit account</option>
+    <option>Production &amp; streaming</option><option>Something else</option></select></div>
+   <div><label for="cHall">Hall of interest</label><select id="cHall"><option value="">Not sure yet</option></select></div>
+   <div><label for="cDate">Tentative date</label><input type="date" id="cDate"></div>
+   <div class="full"><label for="cMsg">Your message *</label>
+    <textarea id="cMsg" rows="5" placeholder="Guests, layout, catering, budget range — anything that helps us quote accurately."></textarea></div>
+  </div>
+  <p class="err" id="cErr"></p>
+  <button class="btn brass" type="submit" style="width:100%;justify-content:center">Send inquiry</button>
+  <p class="meta small" style="margin-top:12px;text-align:center">Prefer to look first? <a href="tour.html">Book a free site tour</a> instead.</p>
+ </form>
+</div></section>
+<script src="app.js"></script>
+<script>
+HALLS.forEach(h=>$('#cHall').insertAdjacentHTML('beforeend',`<option value="${h.id}">${esc(h.name)} — ${esc(h.area)}</option>`));
+$('#cDate').min=todayISO();
+const u=currentUser();if(u){$('#cName').value=u.name;$('#cPhone').value=u.phone||'';$('#cEmail').value=u.email}
+$('#contactForm').onsubmit=e=>{e.preventDefault();
+ if($('#cName').value.trim().length<2){$('#cErr').textContent='Please enter your name.';return}
+ if(!validPhone($('#cPhone').value)){$('#cErr').textContent='Please enter a valid Bangladeshi mobile number.';return}
+ if(!validEmail($('#cEmail').value)){$('#cErr').textContent='Please enter a valid email address.';return}
+ if($('#cMsg').value.trim().length<10){$('#cErr').textContent='Please tell us a little about your event (at least 10 characters).';return}
+ const msg=saveRecord('messages',{ref:refCode('SH-MSG'),email:session()||$('#cEmail').value.trim().toLowerCase(),
+  name:$('#cName').value.trim(),phone:$('#cPhone').value.trim(),topic:$('#cTopic').value,
+  hallId:$('#cHall').value,date:$('#cDate').value,message:$('#cMsg').value.trim(),
+  status:'Received',created:new Date().toISOString()});
+ $('#cErr').textContent='';e.target.reset();
+ toast('Inquiry '+msg.ref+' received — we reply within one working day.')};
+if(window.innerWidth<900)$('#contactGrid').style.gridTemplateColumns='1fr';
+</script>
+</body></html>

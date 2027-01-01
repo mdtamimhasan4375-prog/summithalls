@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About SummitHalls — Conference Venues in Dhaka</title>
+<meta name="description" content="SummitHalls runs 18 conference halls, ballrooms and boardrooms across Dhaka with transparent prices and in-house catering and production.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / About</p>
+ <h1>Built for the days that matter</h1>
+ <p class="lead">A conference, an AGM, a wedding — the room sets the tone before a word is spoken. SummitHalls exists so Dhaka organisers never have to gamble on that room.</p>
+</div></section>
+<section style="padding-top:48px"><div class="wrap grid g2" style="align-items:center;gap:52px">
+ <div class="arch" style="height:460px"><img src="images/city-aerial.jpg" alt="Dhaka skyline at dusk"></div>
+ <div><p class="eyebrow">Our story</p><h2>From one Gulshan ballroom to eighteen halls</h2>
+ <p style="margin:16px 0">SummitHalls began in 2016 with a single ballroom on Gulshan Avenue and a simple frustration: venue quotes in Dhaka were vague, capacities were optimistic, and invoices never matched estimates. We printed our prices, measured our capacities layout by layout, and put a trained host in every room.</p>
+ <p>Today we run 18 halls across nine neighbourhoods — boardrooms for 18, ballrooms for 1,000 — with our own kitchens, production crews and a booking system that shows live availability and itemised taka estimates before you commit a single taka.</p>
+ <div class="hero-stats" style="border-top:1px solid var(--line);margin-top:28px">
+  <div><b style="color:var(--ink)">18</b><span style="color:var(--muted)">halls</span></div>
+  <div><b style="color:var(--ink)">3,900+</b><span style="color:var(--muted)">events hosted</span></div>
+  <div><b style="color:var(--ink)">640k</b><span style="color:var(--muted)">delegates served</span></div>
+  <div><b style="color:var(--ink)">4.8 / 5</b><span style="color:var(--muted)">average rating</span></div>
+ </div></div>
+</div></section>
+<section class="alt"><div class="wrap">
+ <p class="eyebrow">What we promise</p><h2 style="margin-bottom:32px">Three rules, every booking</h2>
+ <div class="grid g3">
+  <article class="card"><div class="body"><span style="font-size:1.9rem">🧾</span><h3>The estimate is the invoice</h3>
+   <p class="meta">Itemised lines, VAT included, no surprise service charges. If we quote it, we honour it.</p></div></article>
+  <article class="card"><div class="body"><span style="font-size:1.9rem">📐</span><h3>Honest capacities</h3>
+   <p class="meta">Every hall lists capacity for six layouts, floor area and ceiling height — measured, not marketed.</p></div></article>
+  <article class="card"><div class="body"><span style="font-size:1.9rem">🤝</span><h3>A host in the room</h3>
+   <p class="meta">A dedicated event host from setup to teardown, so your team can be present at your own event.</p></div></article>
+ </div>
+</div></section>
+<section><div class="wrap">
+ <div class="sec-head"><div><p class="eyebrow">Coverage</p><h2>Where to find us</h2></div>
+ <a class="btn ghost" href="contact.html">Contact the team</a></div>
+ <div class="table-wrap"><table class="data">
+  <tr><th>Area</th><th>What is there</th><th>Halls</th><th></th></tr>
+  <tbody id="coverageRows"></tbody>
+ </table></div>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#coverageRows').innerHTML=COVERAGE.map(([area,desc,count])=>`<tr><td><b>${area}</b></td><td>${desc}</td>
+ <td>${count}</td><td><a href="halls.html?area=${encodeURIComponent(area)}">View halls →</a></td></tr>`).join('');
+</script>
+</body></html>

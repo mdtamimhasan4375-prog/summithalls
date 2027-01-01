@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a Hall — SummitHalls</title>
+<meta name="description" content="Book a Dhaka conference hall in four steps: hall and date, package and add-ons, your details, deposit payment.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / Book</p>
+ <h1>Book your hall</h1>
+ <p class="lead">Four steps, about three minutes. Your date is held free for 48 hours while the deposit is arranged.</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap" style="max-width:920px">
+ <div class="steps" id="stepDots"></div>
+ <form class="panel" id="wizForm" novalidate>
+
+  <div class="wiz-step" data-step="1">
+   <h2 style="margin-bottom:20px">1 · Hall, date &amp; layout</h2>
+   <div class="form-grid">
+    <div class="full"><label for="bHall">Hall</label><select id="bHall"></select></div>
+    <div><label for="bDate">Event date</label><input type="date" id="bDate"></div>
+    <div><label for="bLayout">Layout</label><select id="bLayout"></select></div>
+    <div><label for="bGuests">Expected guests</label><input type="number" id="bGuests" min="1" max="1000" value="100"></div>
+    <div><label>Capacity check</label><p class="meta" id="capNote" style="padding-top:10px"></p></div>
+   </div>
+   <label style="margin-top:20px">Time slot</label>
+   <div class="slots" id="bSlots"></div>
+   <p class="err" id="err1"></p>
+  </div>
+
+  <div class="wiz-step" data-step="2" style="display:none">
+   <h2 style="margin-bottom:20px">2 · Package &amp; add-ons</h2>
+   <label>Delegate package</label>
+   <div class="radio-cards" id="bPkgs"></div>
+   <h3 style="margin:26px 0 12px">Production add-ons</h3>
+   <div class="grid g2" style="gap:12px" id="bAddons"></div>
+   <div id="bSummary" style="margin-top:26px"></div>
+  </div>
+
+  <div class="wiz-step" data-step="3" style="display:none">
+   <h2 style="margin-bottom:20px">3 · Your details</h2>
+   <div class="form-grid">
+    <div><label for="bName">Full name *</label><input id="bName" autocomplete="name"></div>
+    <div><label for="bOrg">Organisation</label><input id="bOrg" autocomplete="organization"></div>
+    <div><label for="bEmail">Email *</label><input type="email" id="bEmail" autocomplete="email"></div>
+    <div><label for="bPhone">Mobile (Bangladesh) *</label><input id="bPhone" placeholder="01XXXXXXXXX" autocomplete="tel"></div>
+    <div class="full"><label for="bTitle">Event title</label><input id="bTitle" placeholder="e.g. Annual Sales Conference 2027"></div>
+    <div class="full"><label for="bNotes">Notes for our team</label><textarea id="bNotes" rows="3" placeholder="Stage size, dietary needs, VIP arrivals…"></textarea></div>
+   </div>
+   <p class="err" id="err3"></p>
+  </div>
+
+  <div class="wiz-step" data-step="4" style="display:none">
+   <h2 style="margin-bottom:20px">4 · Deposit &amp; confirm</h2>
+   <div id="bReview"></div>
+   <label style="margin-top:22px">Deposit payment method (30%)</label>
+   <div class="radio-cards" id="bPay"></div>
+   <label class="check" style="margin-top:20px"><input type="checkbox" id="bAgree">
+    <span>I agree to the booking terms: 30% deposit confirms the date, balance due 3 days before the event, cancellation per the <a href="faq.html" target="_blank">policy in our FAQ</a>.</span></label>
+   <p class="err" id="err4"></p>
+  </div>
+
+  <div class="wiz-step" data-step="5" style="display:none;text-align:center">
+   <span style="font-size:3rem">🏛</span>
+   <h2 style="margin:14px 0 10px">Booking confirmed</h2>
+   <p class="lead" style="margin:0 auto" id="doneMsg"></p>
+   <div style="margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <a class="btn brass" href="dashboard.html">View in dashboard</a>
+    <a class="btn ghost" href="halls.html">Browse more halls</a>
+   </div>
+  </div>
+
+  <div class="wiz-nav" id="wizNav">
+   <button type="button" class="btn ghost" id="wizBack">← Back</button>
+   <button type="button" class="btn brass" id="wizNext">Continue →</button>
+  </div>
+ </form>
+</div></section>
+<script src="app.js"></script>
+<script>
+const state={step:1,slot:qs.get('slot')||'',pkgId:qs.get('pkg')||'standard',pay:'bKash'};
+$('#bHall').innerHTML=HALLS.map(h=>`<option value="${h.id}">${esc(h.name)} — ${esc(h.area)}</option>`).join('');
+if(qs.get('hall'))$('#bHall').value=qs.get('hall');
+LAYOUTS.forEach(l=>$('#bLayout').insertAdjacentHTML('beforeend',`<option>${l}</option>`));
+if(qs.get('layout'))$('#bLayout').value=qs.get('layout');
+if(qs.get('guests'))$('#bGuests').value=qs.get('guests');
+$('#bDate').min=todayISO();$('#bDate').value=qs.get('date')||todayISO();
+const user=currentUser();
+if(user){$('#bName').value=user.name;$('#bEmail').value=user.email;$('#bPhone').value=user.phone||'';$('#bOrg').value=user.org||''}
+$('#bPkgs').innerHTML=[{id:'',name:'Hall only',price:0,unit:'no catering'},...PACKAGES].map(p=>
+ `<div class="radio-card ${state.pkgId===p.id?'sel':''}" data-pkg="${p.id}" tabindex="0"><b>${esc(p.name)}</b>
+  <span class="meta">${p.price?money(p.price)+' / delegate':'Bring your own arrangements'}</span></div>`).join('');
+$$('#bPkgs .radio-card').forEach(c=>c.onclick=()=>{state.pkgId=c.dataset.pkg;
+ $$('#bPkgs .radio-card').forEach(x=>x.classList.toggle('sel',x===c));renderSummary()});
+$('#bAddons').innerHTML=ADDONS.map(a=>`<label class="check panel" style="padding:14px">
+ <input type="checkbox" class="bAddon" value="${a.id}">
+ <span><b>${esc(a.name)}</b><br><span class="meta">${money(a.price)} ${a.unit}</span></span></label>`).join('');
+$$('.bAddon').forEach(c=>c.addEventListener('change',renderSummary));
+$('#bPay').innerHTML=['bKash','Nagad','Card','Bank transfer','Cash at office'].map(m=>
+ `<div class="radio-card ${state.pay===m?'sel':''}" data-pay="${m}" tabindex="0"><b>${m}</b>
+  <span class="meta">${m==='bKash'||m==='Nagad'?'Send to our merchant number':m==='Card'?'Secure card link by email':m==='Bank transfer'?'Invoice with bank details':'Gulshan office, 9 AM–8 PM'}</span></div>`).join('');
+$$('#bPay .radio-card').forEach(c=>c.onclick=()=>{state.pay=c.dataset.pay;
+ $$('#bPay .radio-card').forEach(x=>x.classList.toggle('sel',x===c))});
+function hall(){return hallById($('#bHall').value)}
+function hours(){return state.slot==='full'?12:4}
+function renderSlots(){
+ const slots=availability($('#bHall').value,$('#bDate').value||todayISO());
+ if(state.slot&&!slots.find(s=>s.time===state.slot&&s.free))state.slot='';
+ $('#bSlots').innerHTML=slots.map(s=>`<button type="button" class="slot ${s.free?'':'booked'} ${state.slot===s.time?'sel':''}"
+  data-slot="${s.time}" ${s.free?'':'disabled'}>${s.label.split('·')[0]}<small>${s.label.split('·')[1]||''}${s.free?'':' · booked'}</small></button>`).join('');
+ $$('#bSlots .slot:not(.booked)').forEach(b=>b.onclick=()=>{state.slot=b.dataset.slot;renderSlots();renderSummary()});
+ const cap=capOf(hall(),$('#bLayout').value);
+ $('#capNote').textContent=$('#bLayout').value+' capacity here: '+cap+' guests.';
+}
+function estimate(){return buildEstimate({hallId:$('#bHall').value,guests:Math.max(1,+$('#bGuests').value||1),
+ hours:hours(),pkgId:state.pkgId,addonIds:$$('.bAddon:checked').map(c=>c.value)})}
+function renderSummary(){
+ const est=estimate();
+ $('#bSummary').innerHTML='<h3 style="margin-bottom:10px">Running total</h3>'
+  +est.lines.map(l=>`<div class="est-line"><span>${esc(l.label)}</span><b>${money(l.amount)}</b></div>`).join('')
+  +`<div class="est-line total"><span>Total</span><span>${money(est.total)}</span></div>
+    <div class="est-line"><span>Deposit due now (30%)</span><b>${money(est.deposit)}</b></div>`;
+ $('#bReview').innerHTML=`<div class="notice"><b>${esc(hall().name)}</b> · ${esc(hall().area)}<br>
+  ${fmtDate($('#bDate').value)} · ${esc(slotLabel(state.slot))} · ${esc($('#bLayout').value)} layout · ${$('#bGuests').value} guests
+  ${state.pkgId?' · '+esc(pkgById(state.pkgId).name):' · hall only'}<br>
+  <span class="meta">Booked for ${esc($('#bName').value||'—')} (${esc($('#bEmail').value||'—')})</span></div>`
+  +est.lines.map(l=>`<div class="est-line"><span>${esc(l.label)}</span><b>${money(l.amount)}</b></div>`).join('')
+  +`<div class="est-line total"><span>Total</span><span>${money(est.total)}</span></div>
+    <div class="est-line"><span>Deposit to confirm (30%)</span><b>${money(est.deposit)}</b></div>
+    <div class="est-line"><span>Balance due 3 days before</span><b>${money(est.balance)}</b></div>`;
+}
+['bHall','bDate','bLayout','bGuests'].forEach(id=>$('#'+id).addEventListener('change',()=>{renderSlots();renderSummary()}));
+function showStep(n){
+ state.step=n;
+ $$('.wiz-step').forEach(s=>s.style.display=+s.dataset.step===n?'block':'none');
+ $('#stepDots').innerHTML=['Hall & date','Package & add-ons','Your details','Deposit'].map((label,i)=>
+  `<div class="step-dot ${n===i+1?'on':n>i+1?'done':''}">${i+1}. ${label}</div>`).join('');
+ $('#wizBack').style.visibility=n>1&&n<5?'visible':'hidden';
+ $('#wizNext').textContent=n===4?'Confirm booking ✓':'Continue →';
+ $('#wizNav').style.display=n===5?'none':'flex';
+ if(n===2||n===4)renderSummary();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#wizBack').onclick=()=>showStep(Math.max(1,state.step-1));
+$('#wizNext').onclick=()=>{
+ if(state.step===1){
+  const cap=capOf(hall(),$('#bLayout').value),guests=+$('#bGuests').value||0;
+  if(!$('#bDate').value){$('#err1').textContent='Please choose an event date.';return}
+  if(!state.slot){$('#err1').textContent='Please choose a free time slot.';return}
+  if(guests<1){$('#err1').textContent='Please enter your expected guest count.';return}
+  if(guests>cap){$('#err1').textContent=$('#bLayout').value+' layout seats up to '+cap+' in this hall. Reduce guests, change layout or pick a larger hall.';return}
+  $('#err1').textContent='';showStep(2);return}
+ if(state.step===2){showStep(3);return}
+ if(state.step===3){
+  if($('#bName').value.trim().length<2){$('#err3').textContent='Please enter your full name.';return}
+  if(!validEmail($('#bEmail').value)){$('#err3').textContent='Please enter a valid email address.';return}
+  if(!validPhone($('#bPhone').value)){$('#err3').textContent='Please enter a valid Bangladeshi mobile number (01XXXXXXXXX).';return}
+  $('#err3').textContent='';showStep(4);return}
+ if(state.step===4){
+  if(!$('#bAgree').checked){$('#err4').textContent='Please accept the booking terms to confirm.';return}
+  const est=estimate();
+  const booking=saveRecord('bookings',{ref:refCode('SH'),email:session()||$('#bEmail').value.trim().toLowerCase(),
+   hallId:$('#bHall').value,hallName:hall().name,area:hall().area,date:$('#bDate').value,slot:state.slot,
+   layout:$('#bLayout').value,guests:+$('#bGuests').value,pkgId:state.pkgId,
+   addonIds:$$('.bAddon:checked').map(c=>c.value),name:$('#bName').value.trim(),org:$('#bOrg').value.trim(),
+   phone:$('#bPhone').value.trim(),title:$('#bTitle').value.trim(),notes:$('#bNotes').value.trim(),
+   total:est.total,deposit:est.deposit,balance:est.balance,payMethod:state.pay,
+   status:'Confirmed',created:new Date().toISOString()});
+  $('#doneMsg').innerHTML='Reference <b>'+booking.ref+'</b> — '+esc(booking.hallName)+' on '+fmtDate(booking.date)+
+   ' ('+esc(slotLabel(booking.slot))+').<br>Deposit of <b>'+money(booking.deposit)+'</b> via '+esc(booking.payMethod)+
+   ' confirms your date; our team will call '+esc(booking.phone)+' within one working day to finalise the floor plan.';
+  showStep(5);toast('Booking '+booking.ref+' confirmed.')}
+};
+renderSlots();renderSummary();showStep(1);
+</script>
+</body></html>

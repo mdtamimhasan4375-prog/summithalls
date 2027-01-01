@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery — SummitHalls Dhaka</title>
+<meta name="description" content="Inside SummitHalls venues: ballrooms, boardrooms, auditoriums, banquet setups and delegate catering across Dhaka.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / Gallery</p>
+ <h1>Inside the halls</h1>
+ <p class="lead">Ballrooms mid-keynote, boardrooms before the board arrives, banquet rounds under chandeliers. Tap any photo to enlarge.</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap">
+ <div class="gallery" id="gallery"></div>
+ <div style="text-align:center;margin-top:20px">
+  <a class="btn brass" href="tour.html">See it in person — book a site tour</a>
+ </div>
+</div></section>
+<div class="lightbox" id="lightbox"><div><img id="lbImg" src="" alt=""><p id="lbCap"></p></div></div>
+<script src="app.js"></script>
+<script>
+const PHOTOS=[
+ ['summit-stage','Grand Summit Ballroom, Gulshan — 850 theatre'],
+ ['hero-conference','Banani Conference Centre keynote setup'],
+ ['wedding-hall','Bashundhara Grand Hall wedding reception'],
+ ['boardroom','Gulshan Boardroom Suite'],
+ ['audience-rows','Dhanmondi Auditorium tiered seating'],
+ ['banquet-tables','Dhanmondi Heritage Hall banquet rounds'],
+ ['meeting-window','Banani Skyline Hall city view'],
+ ['catering-kitchen','In-house catering kitchen'],
+ ['buffet-line','Delegate buffet service'],
+ ['lounge-sofa','Dhanmondi Lakeview Hall lounge'],
+ ['loft-hall','Tejgaon Innovation Hall'],
+ ['meeting-team','Standard delegate package in session'],
+ ['desk-rows','Uttara Expo Hall classroom layout'],
+ ['cafe-talk','Gulshan Rooftop Pavilion coffee break'],
+ ['dinner-setting','Premium delegate plated dinner'],
+ ['glass-office','Motijheel Business Hall'],
+ ['planning-wall','Banani Workshop Loft writable walls'],
+ ['stage-talk','Simultaneous interpretation in session'],
+ ['latte','Barista coffee at executive meetings'],
+ ['building','Summit Tower, Gulshan Avenue'],
+ ['team-round','Mohammadpur Community Hall U-shape'],
+ ['coffee-table','Delegate tea break service'],
+ ['whiteboard','Mirpur Seminar Studio'],
+ ['handshake','Registration desk welcome'],
+ ['team-office','Breakout session at Banani Conference Centre'],
+ ['team-table','Workshop table setup, classroom layout'],
+ ['highfive','Team-building day at Tejgaon Innovation Hall'],
+];
+$('#gallery').innerHTML=PHOTOS.map(([img,cap])=>`<figure data-img="${img}" data-cap="${esc(cap)}">
+ <img src="images/${img}.jpg" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`).join('');
+$$('#gallery figure').forEach(f=>f.onclick=()=>{
+ $('#lbImg').src='images/'+f.dataset.img+'.jpg';$('#lbImg').alt=f.dataset.cap;
+ $('#lbCap').textContent=f.dataset.cap;$('#lightbox').classList.add('open')});
+$('#lightbox').onclick=()=>$('#lightbox').classList.remove('open');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lightbox').classList.remove('open')});
+</script>
+</body></html>

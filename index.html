@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conference Halls & Ballrooms in Dhaka — SummitHalls</title>
+<meta name="description" content="18 conference halls, ballrooms, auditoriums and boardrooms across Gulshan, Banani, Dhanmondi, Uttara, Mirpur and Motijheel. Transparent taka prices, delegate packages and live availability.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+
+<section class="hero"><div class="wrap">
+ <div class="hero-grid">
+  <div><p class="eyebrow">Conference venues · Dhaka</p>
+  <h1>Rooms that make your event feel <em>inevitable</em></h1>
+  <p class="lead">18 halls, ballrooms and boardrooms from Gulshan to Mirpur — capacities for every layout, prices printed in the open, delegate packages with catering, and a host team on the floor from setup to teardown.</p>
+  <div class="hero-cta"><a class="btn brass" href="halls.html">Browse 18 halls</a><a class="btn ghost" href="tour.html" style="color:#f3ead8;border-color:rgba(255,255,255,.4)">Book a free site tour</a></div>
+  <div class="hero-stats">
+   <div><b>18</b><span>halls across Dhaka</span></div>
+   <div><b>1,000</b><span>max guests, cocktail</span></div>
+   <div><b>4.8 / 5</b><span>average hall rating</span></div>
+   <div><b>3,900+</b><span>events hosted</span></div>
+  </div></div>
+  <div class="hero-img"><div class="arch"><img src="images/summit-stage.jpg" alt="Grand Summit Ballroom set for a conference in Gulshan"></div>
+  <div class="hero-card"><b>Grand Summit Ballroom</b><br><span class="meta">850 theatre · 620 banquet · from ৳68,000 / half day. <a href="hall.html?id=grand-summit-ballroom">See the hall →</a></span></div></div>
+ </div>
+ <form class="searchbar" id="heroSearch" style="margin-top:44px">
+  <div><label for="hsArea">Area</label><select id="hsArea"><option value="">All areas</option></select></div>
+  <div><label for="hsDate">Event date</label><input type="date" id="hsDate"></div>
+  <div><label for="hsGuests">Guests</label><input type="number" id="hsGuests" min="1" max="1000" placeholder="e.g. 200"></div>
+  <div><label for="hsLayout">Layout</label><select id="hsLayout"></select></div>
+  <div style="align-self:end"><button class="btn brass" type="submit" style="width:100%;justify-content:center">Check availability</button></div>
+ </form>
+</div></section>
+
+<section><div class="wrap">
+ <div class="sec-head"><div><p class="eyebrow">Featured halls</p><h2>Booked again and again</h2></div>
+ <a class="btn ghost" href="halls.html">See all 18 halls</a></div>
+ <div class="grid g3" id="featured"></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+ <div class="sec-head"><div><p class="eyebrow">Delegate packages</p><h2>One price per delegate, everything handled</h2>
+ <p class="lead">Hall, AV, catering, badges and a host — bundled per delegate so your budget is a single multiplication.</p></div>
+ <a class="btn ghost" href="packages.html">Compare all 6 packages</a></div>
+ <div class="grid g3" id="pkgTeaser"></div>
+</div></section>
+
+<section><div class="wrap grid g2" style="align-items:center;gap:52px">
+ <div class="arch" style="height:470px"><img src="images/banquet-tables.jpg" alt="Banquet rounds set for a gala dinner"></div>
+ <div><p class="eyebrow">How booking works</p><h2>From shortlist to stage in four steps</h2>
+  <div class="timeline" style="margin-top:28px">
+   <div><h3>1. Check live availability</h3><p class="meta">Pick a date on any hall page to see morning, afternoon, evening and full-day slots — then hold your date free for 48 hours.</p></div>
+   <div><h3>2. Build an itemised estimate</h3><p class="meta">Hall hire, delegate package and production add-ons, line by line in taka. The estimate matches the invoice.</p></div>
+   <div><h3>3. Confirm with 30% deposit</h3><p class="meta">Pay by bKash, Nagad, card, bank transfer or cash. Balance is due 3 days before the event; date changes are free once.</p></div>
+   <div><h3>4. Walk in — we run the room</h3><p class="meta">Setup, AV checks, catering timing and teardown are handled by your dedicated event host.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="btn" href="estimator.html">Try the cost estimator</a></p>
+ </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+ <div class="sec-head"><div><p class="eyebrow">Coverage</p><h2>Nine neighbourhoods, one standard</h2></div>
+ <a class="btn ghost" href="halls.html">Filter by area</a></div>
+ <div class="grid g3" id="areaCards"></div>
+</div></section>
+
+<section><div class="wrap">
+ <p class="eyebrow">Organiser stories</p><h2 style="margin-bottom:34px">Why teams return</h2>
+ <div class="grid g2" id="quotes"></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+ <div class="sec-head"><div><p class="eyebrow">Planning journal</p><h2>Guides from our venue managers</h2></div>
+ <a class="btn ghost" href="blog.html">All articles</a></div>
+ <div class="grid g3" id="postTeaser"></div>
+</div></section>
+
+<script src="app.js"></script>
+<script>
+AREAS.forEach(a=>$('#hsArea').insertAdjacentHTML('beforeend',`<option>${a}</option>`));
+LAYOUTS.forEach(l=>$('#hsLayout').insertAdjacentHTML('beforeend',`<option>${l}</option>`));
+$('#hsDate').min=todayISO();
+$('#heroSearch').onsubmit=e=>{e.preventDefault();const p=new URLSearchParams();
+ if($('#hsArea').value)p.set('area',$('#hsArea').value);
+ if($('#hsDate').value)p.set('date',$('#hsDate').value);
+ if($('#hsGuests').value)p.set('guests',$('#hsGuests').value);
+ p.set('layout',$('#hsLayout').value);
+ location.href='halls.html?'+p};
+$('#featured').innerHTML=['grand-summit-ballroom','banani-conference-centre','bashundhara-grand-hall']
+ .map(id=>hallCard(hallById(id))).join('');wireFavs();
+$('#pkgTeaser').innerHTML=PACKAGES.slice(0,3).map(pkgCard).join('');
+$('#areaCards').innerHTML=COVERAGE.map(([area,desc,count])=>`<article class="card"><div class="body">
+ <h3><a href="halls.html?area=${encodeURIComponent(area)}">${area}</a></h3><p class="meta">${desc}</p>
+ <div class="foot"><span class="chip">${count}</span><a class="btn small ghost" href="halls.html?area=${encodeURIComponent(area)}">View halls</a></div></div></article>`).join('');
+$('#quotes').innerHTML=TESTIMONIALS.map(([q,name,role])=>`<div class="quote">“${q}”<footer><b>${name}</b> · ${role}</footer></div>`).join('');
+$('#postTeaser').innerHTML=POSTS.slice(0,3).map(postCard).join('');
+</script>
+</body></html>

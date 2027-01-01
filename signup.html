@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Account — SummitHalls</title>
+<meta name="description" content="Create a SummitHalls account to book halls, save estimates, schedule tours and keep favourite venues.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section style="padding-top:56px"><div class="wrap">
+ <div class="auth-wrap">
+  <div style="text-align:center;margin-bottom:26px">
+   <p class="eyebrow">Join SummitHalls</p><h1 style="font-size:2.1rem">Create your account</h1>
+   <p class="meta" style="margin-top:8px">Book halls, save estimates and manage tours from one dashboard.</p>
+  </div>
+  <form class="panel" id="signupForm" novalidate>
+   <label for="sName">Full name *</label>
+   <input id="sName" autocomplete="name" placeholder="Your full name">
+   <label for="sOrg" style="margin-top:16px">Organisation</label>
+   <input id="sOrg" autocomplete="organization" placeholder="Company / institution (optional)">
+   <label for="sEmail" style="margin-top:16px">Email *</label>
+   <input type="email" id="sEmail" autocomplete="email" placeholder="you@company.com">
+   <label for="sPhone" style="margin-top:16px">Mobile (Bangladesh) *</label>
+   <input id="sPhone" autocomplete="tel" placeholder="01XXXXXXXXX">
+   <label for="sPw" style="margin-top:16px">Password *</label>
+   <input type="password" id="sPw" autocomplete="new-password" placeholder="At least 8 characters">
+   <label for="sPw2" style="margin-top:16px">Confirm password *</label>
+   <input type="password" id="sPw2" autocomplete="new-password" placeholder="Repeat your password">
+   <p class="err" id="sErr"></p>
+   <button class="btn brass" type="submit" style="width:100%;justify-content:center">Create account</button>
+   <p class="meta small" style="margin-top:16px;text-align:center">Already have an account? <a href="login.html">Log in</a></p>
+  </form>
+ </div>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#signupForm').onsubmit=async e=>{e.preventDefault();
+ const name=$('#sName').value,email=$('#sEmail').value,phone=$('#sPhone').value,
+  pw=$('#sPw').value,pw2=$('#sPw2').value;
+ if(name.trim().length<2){$('#sErr').textContent='Please enter your full name.';return}
+ if(!validEmail(email)){$('#sErr').textContent='Please enter a valid email address.';return}
+ if(!validPhone(phone)){$('#sErr').textContent='Please enter a valid Bangladeshi mobile number.';return}
+ if(pw.length<8){$('#sErr').textContent='Password must be at least 8 characters.';return}
+ if(pw!==pw2){$('#sErr').textContent='Passwords do not match.';return}
+ const res=await signupUser(name,email,phone,$('#sOrg').value,pw);
+ if(!res.ok){$('#sErr').textContent=res.msg;return}
+ toast('Account created — welcome to SummitHalls, '+name.trim().split(' ')[0]+'!');
+ setTimeout(()=>location.href='dashboard.html',700)};
+</script>
+</body></html>

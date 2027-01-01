@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log In — SummitHalls</title>
+<meta name="description" content="Log in to your SummitHalls account to manage bookings, estimates, tours and favourites.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section style="padding-top:56px"><div class="wrap">
+ <div class="auth-wrap">
+  <div style="text-align:center;margin-bottom:26px">
+   <p class="eyebrow">Welcome back</p><h1 style="font-size:2.1rem">Log in to SummitHalls</h1>
+   <p class="meta" style="margin-top:8px">Your bookings, estimates, tours and favourite halls in one place.</p>
+  </div>
+  <form class="panel" id="loginForm" novalidate>
+   <label for="lEmail">Email</label>
+   <input type="email" id="lEmail" autocomplete="email" placeholder="you@company.com">
+   <label for="lPw" style="margin-top:16px">Password</label>
+   <input type="password" id="lPw" autocomplete="current-password" placeholder="Your password">
+   <p class="err" id="lErr"></p>
+   <button class="btn brass" type="submit" style="width:100%;justify-content:center">Log in</button>
+   <p class="meta small" style="margin-top:16px;text-align:center">
+    <a href="forgot.html">Forgot your password?</a> · New here? <a href="signup.html">Create an account</a></p>
+  </form>
+ </div>
+</div></section>
+<script src="app.js"></script>
+<script>
+if(currentUser()&&!qs.get('next'))location.href='dashboard.html';
+$('#loginForm').onsubmit=async e=>{e.preventDefault();
+ const email=$('#lEmail').value,pw=$('#lPw').value;
+ if(!validEmail(email)){$('#lErr').textContent='Please enter a valid email address.';return}
+ if(!pw){$('#lErr').textContent='Please enter your password.';return}
+ const res=await loginUser(email,pw);
+ if(!res.ok){$('#lErr').textContent=res.msg;return}
+ toast('Welcome back, '+res.user.name.split(' ')[0]+'!');
+ setTimeout(()=>location.href=qs.get('next')||'dashboard.html',600)};
+</script>
+</body></html>

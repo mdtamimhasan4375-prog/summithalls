@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning Journal — SummitHalls</title>
+<meta name="description" content="Venue planning guides from SummitHalls managers: layouts, budgets, hybrid streaming, wedding checklists and AGM playbooks.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230d1c38'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23c9a45c' font-family='Georgia'>S</text></svg>">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="page-head"><div class="wrap">
+ <p class="crumb"><a href="index.html">Home</a> / Journal</p>
+ <h1>The planning journal</h1>
+ <p class="lead">Practical guides from the managers who run 3,900+ events across our halls — layouts, budgets and the details that save the day.</p>
+</div></section>
+<section style="padding-top:44px"><div class="wrap">
+ <div class="grid g3" id="postGrid"></div>
+</div></section>
+<script src="app.js"></script>
+<script>
+$('#postGrid').innerHTML=POSTS.map(postCard).join('');
+</script>
+</body></html>
